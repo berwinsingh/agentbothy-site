@@ -438,6 +438,8 @@ h2 em { font-style: normal; color: var(--accent); }
 .compare-row > div:nth-child(2) { color: #848aa6; }
 .compare-row > div:nth-child(3) { color: #fff; background: rgba(91, 92, 226, .16); font-weight: 500; }
 .compare-label { color: #b9bfd8; }
+.compare-note { margin-top: 18px; font-size: .85rem; line-height: 1.7; color: #9ba1bd; max-width: 720px; }
+.compare-note em { font-style: normal; color: #d3d6ee; font-weight: 600; }
 
 /* ---------- pricing ---------- */
 .pricing-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; align-items: stretch; }

@@ -287,6 +287,7 @@
           <li class="reveal-item"><span class="tick">✓</span><span><strong>No kill switch.</strong> After year one it keeps working — updates become optional, the product doesn't stop. No licence server, no phone-home.</span></li>
           <li class="reveal-item"><span class="tick">✓</span><span><strong>Your keys, your bill.</strong> Bring your own Claude, OpenAI, Cursor, or OpenRouter accounts. We never proxy your tokens or mark up usage.</span></li>
           <li class="reveal-item"><span class="tick">✓</span><span><strong>Your hardware, your data.</strong> Code, sessions, and credentials never live on someone else's cloud.</span></li>
+          <li class="reveal-item"><span class="tick">✓</span><span><strong>A safety net for full autonomy.</strong> Agents run free on a machine that isn't your life — your daily driver, office files, and saved logins stay out of reach. Worst case: wipe a workspace, not your world.</span></li>
         </ul>
         <div class="compare reveal">
           <div class="compare-row compare-head">
@@ -296,7 +297,7 @@
             <div class="compare-label">Cost</div><div>$20–$100 every month</div><div>One payment</div>
           </div>
           <div class="compare-row">
-            <div class="compare-label">Your code lives on</div><div>Their servers</div><div>Your hardware</div>
+            <div class="compare-label">Repo, keys &amp; sessions live on</div><div>Their servers</div><div>Your hardware</div>
           </div>
           <div class="compare-row">
             <div class="compare-label">AI usage billed by</div><div>Them, marked up</div><div>Your own accounts</div>
@@ -309,6 +310,12 @@
           </div>
         </div>
       </div>
+      <p class="compare-note reveal">
+        To be clear: the agents still call the model APIs you're signed into — Claude, OpenAI,
+        OpenRouter — exactly as they would on your laptop, under your account and that provider's
+        data policy. AgentBothy removes the <em>other</em> cloud: the one that would host your
+        repo, credentials, and sessions.
+      </p>
     </div>
   </section>
 
@@ -398,6 +405,15 @@
           remote access over your own Tailscale network, and integrations for Claude Code, Codex,
           Cursor, and Hermes. Either as software for your own machine, or preinstalled on hardware
           we ship.</p>
+        </details>
+        <details class="reveal-item">
+          <summary>Doesn't my code still go to Anthropic or OpenAI?</summary>
+          <p>The model calls do — same as on a laptop. When Claude Code or Codex works on your repo,
+          it sends the relevant code context to the model API you're signed into, under your own
+          account and that provider's data policy. AgentBothy adds nobody else to that chain: no
+          third party hosts your repository, holds your credentials, or proxies and logs your
+          prompts. And if a project is too sensitive for any model API, keep it off the box — the
+          workstation only touches workspaces you explicitly give it.</p>
         </details>
         <details class="reveal-item">
           <summary>Do I need AI subscriptions on top?</summary>
