@@ -87,8 +87,6 @@ const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').mat
   }
 
   const ACCENT = 0x5b5ce2;
-  const ACCENT_LIGHT = 0x8a8bf0;
-  const INK = 0x23264d;
 
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.shadowMap.enabled = true;
@@ -98,8 +96,8 @@ const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').mat
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 100);
-  camera.position.set(0, 3.0, 14);
-  camera.lookAt(0, -0.3, 0);
+  camera.position.set(0, 2.8, 15);
+  camera.lookAt(0, 0.1, 0);
 
   scene.add(new THREE.HemisphereLight(0xffffff, 0xe4e6ff, 1.15));
   const sun = new THREE.DirectionalLight(0xffffff, 1.7);
@@ -121,47 +119,100 @@ const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').mat
   pad.receiveShadow = true;
   assembly.add(pad);
 
-  // the bothy: a small machine with a little roof
-  const bothy = new THREE.Group();
-  bothy.position.y = -0.62;
-  assembly.add(bothy);
+  // a small server stack — the bothy itself
+  const server = new THREE.Group();
+  server.position.y = -0.94;
+  assembly.add(server);
 
-  const body = new THREE.Mesh(
-    new THREE.BoxGeometry(2.5, 0.72, 1.8),
-    new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.35, metalness: 0.05 })
-  );
-  body.castShadow = true;
-  bothy.add(body);
+  const UNIT_H = 0.46;
+  const UNIT_GAP = 0.07;
+  for (let i = 0; i < 3; i++) {
+    const y = i * (UNIT_H + UNIT_GAP);
+    const unit = new THREE.Mesh(
+      new THREE.BoxGeometry(2.6, UNIT_H, 1.8),
+      new THREE.MeshStandardMaterial({ color: i === 1 ? 0xf6f7fd : 0xffffff, roughness: 0.35, metalness: 0.05 })
+    );
+    unit.position.y = y;
+    unit.castShadow = true;
+    server.add(unit);
 
-  const roof = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.02, 1.62, 0.58, 4),
-    new THREE.MeshStandardMaterial({ color: 0xe9ebfa, roughness: 0.5 })
-  );
-  roof.rotation.y = Math.PI / 4;
-  roof.scale.z = 0.78;
-  roof.position.y = 0.65;
-  roof.castShadow = true;
-  bothy.add(roof);
+    const slot = new THREE.Mesh(
+      new THREE.BoxGeometry(i === 1 ? 1.3 : 1.6, 0.08, 0.03),
+      new THREE.MeshStandardMaterial({ color: 0x3a3e63, roughness: 0.6 })
+    );
+    slot.position.set(-0.3, y, 0.91);
+    server.add(slot);
 
-  const vent = new THREE.Mesh(
-    new THREE.BoxGeometry(1.1, 0.07, 0.03),
-    new THREE.MeshStandardMaterial({ color: 0x3a3e63, roughness: 0.6 })
-  );
-  vent.position.set(-0.35, -0.16, 0.9);
-  bothy.add(vent);
+    const led1 = new THREE.Mesh(
+      new THREE.BoxGeometry(0.1, 0.05, 0.03),
+      new THREE.MeshStandardMaterial({ color: ACCENT, emissive: ACCENT, emissiveIntensity: 2.2 })
+    );
+    led1.position.set(0.86, y, 0.91);
+    server.add(led1);
 
-  const led = new THREE.Mesh(
-    new THREE.BoxGeometry(0.26, 0.05, 0.03),
-    new THREE.MeshStandardMaterial({ color: ACCENT, emissive: ACCENT, emissiveIntensity: 2.2 })
-  );
-  led.position.set(0.78, -0.16, 0.9);
-  bothy.add(led);
+    const led2 = new THREE.Mesh(
+      new THREE.BoxGeometry(0.1, 0.05, 0.03),
+      new THREE.MeshStandardMaterial({ color: 0x22c55e, emissive: 0x22c55e, emissiveIntensity: 1.6 })
+    );
+    led2.position.set(1.06, y, 0.91);
+    server.add(led2);
+  }
 
-  // orbiting devices + links home
+  // orbit badges wearing each agent's official mark
+  function makeBadge(url) {
+    const size = 256;
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = size;
+    const ctx = canvas.getContext('2d');
+    ctx.beginPath();
+    ctx.arc(size / 2, size / 2, size / 2 - 8, 0, Math.PI * 2);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = '#dddff0';
+    ctx.stroke();
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true }));
+
+    const draw = (img) => {
+      const box = size * 0.52;
+      const ar = (img.width / img.height) || 1;
+      let dw = box, dh = box / ar;
+      if (dh > box) { dh = box; dw = box * ar; }
+      ctx.drawImage(img, (size - dw) / 2, (size - dh) / 2, dw, dh);
+      tex.needsUpdate = true;
+    };
+    if (url.endsWith('.svg')) {
+      // recolor light/currentColor SVG marks for a white badge, rasterize large for crispness
+      fetch(url)
+        .then((r) => r.text())
+        .then((text) => {
+          const doc = new DOMParser().parseFromString(
+            text.replaceAll('#edecec', '#1a1c2e').replaceAll('currentColor', '#1a1c2e'),
+            'image/svg+xml'
+          );
+          doc.documentElement.setAttribute('width', '512');
+          doc.documentElement.setAttribute('height', '512');
+          const img = new Image();
+          img.onload = () => draw(img);
+          img.src = 'data:image/svg+xml;charset=utf-8,'
+            + encodeURIComponent(new XMLSerializer().serializeToString(doc.documentElement));
+        })
+        .catch(() => {});
+    } else {
+      const img = new Image();
+      img.onload = () => draw(img);
+      img.src = url;
+    }
+    return sprite;
+  }
+
   const orbits = [
-    { radius: 2.6, tilt: [1.35, 0, 0.28], speed: 0.34, geo: new THREE.SphereGeometry(0.12, 24, 24), color: ACCENT, start: 0.6 },
-    { radius: 3.2, tilt: [1.15, 0, -0.42], speed: -0.26, geo: new THREE.BoxGeometry(0.26, 0.17, 0.04), color: INK, start: 2.6 },
-    { radius: 3.8, tilt: [1.5, 0, 0.1], speed: 0.2, geo: new THREE.BoxGeometry(0.11, 0.2, 0.03), color: ACCENT_LIGHT, start: 4.4 },
+    { logo: 'logos/claude-code.png', radius: 2.5, tilt: [1.32, 0, 0.18], speed: 0.34, start: 0.6 },
+    { logo: 'logos/codex.png', radius: 3.05, tilt: [1.26, 0, -0.14], speed: -0.26, start: 2.4 },
+    { logo: 'logos/cursor.svg', radius: 3.6, tilt: [1.4, 0, 0.05], speed: 0.2, start: 4.2 },
+    { logo: 'logos/hermes.svg', radius: 4.15, tilt: [1.22, 0, 0.3], speed: -0.16, start: 5.4 },
   ];
   const links = [];
 
@@ -181,7 +232,8 @@ const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').mat
     spinner.rotation.z = o.start;
     orbit.add(spinner);
 
-    const node = new THREE.Mesh(o.geo, new THREE.MeshStandardMaterial({ color: o.color, roughness: 0.4 }));
+    const node = makeBadge(o.logo);
+    node.scale.set(0.6, 0.6, 1);
     node.position.set(o.radius, 0, 0);
     spinner.add(node);
 
@@ -209,7 +261,7 @@ const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').mat
   const curve = new THREE.QuadraticBezierCurve3(new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3());
 
   function updateLinks(t) {
-    assembly.localToWorld(homeWorld.set(0, -0.05, 0));
+    assembly.localToWorld(homeWorld.set(0, 0.42, 0));
     links.forEach((l, i) => {
       l.node.getWorldPosition(nodeWorld);
       mid.lerpVectors(nodeWorld, homeWorld, 0.5);
@@ -256,11 +308,11 @@ const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').mat
   new IntersectionObserver((entries) => { visible = entries[0].isIntersecting; }, { threshold: 0.02 })
     .observe(container);
 
-  let baseY = 0;
+  let baseY = -0.45;
   function frame(t) {
     assembly.rotation.y = baseY + t * 0.12 + target.x;
     assembly.rotation.x += (target.y - assembly.rotation.x) * 0.06;
-    assembly.position.y = Math.sin(t * 0.7) * 0.12;
+    assembly.position.y = 0.3 + Math.sin(t * 0.7) * 0.12;
     links.forEach((l) => { l.spinner.rotation.z += l.speed * 0.016; });
     updateLinks(t);
     renderer.render(scene, camera);
